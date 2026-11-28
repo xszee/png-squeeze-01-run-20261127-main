@@ -27,27 +27,31 @@ smallest lossless PNG it can for each to `$MAKEFUN_OUTPUT_DIR/<id>/image.png`.
   lengths (heap Huffman + clamp-and-repair to 15 bits, frequencies
   Laplace-smoothed so unseen symbols are not free), dynamic / fixed /
   stored block choice per block, and block splitting chosen by an entropy
-  estimate. Every image is also compressed with Node zlib level 9 (and
-  Z_FILTERED) and the smallest stream wins; each custom stream is
-  round-trip validated before use.
+  estimate. **Round 2 adds a zopfli-style iteration**: after the first
+  optimal parse, the Huffman lengths are re-estimated from that parse's
+  tokens and the parse runs once more (second pass, candidate cap 64),
+  keeping whichever parse emits fewer bits per block. Every image is also
+  compressed with Node zlib level 9 (and Z_FILTERED) and the smallest
+  stream wins; each custom stream is round-trip validated before use.
 - **Deterministic**: fixed work counts only — no clock, no randomness, no
   environment-dependent variation. Two runs on the practice set are
   byte-identical.
 
 ## Practice-set result
 
-Score **712,490** on the practice set (mean 712.5 / 1000 per instance),
-all 8 instances exact, runtime ~41 s wall / ~30 s user on this VM:
+Score **718,205** on the practice set (mean 718.2 / 1000 per instance),
+all 8 instances exact, runtime ~44 s wall / ~44 s user on this VM
+(round 1 was 712,490):
 
 | instance | theme | bytes | points |
 |----------|-------|-------|--------|
-| i001 | flat | 12,496 | 718.4 |
-| i002 | rich | 51,570 | 709.0 |
-| i003 | alpha | 104,590 | 687.1 |
+| i001 | flat | 12,434 | 721.4 |
+| i002 | rich | 51,195 | 713.5 |
+| i003 | alpha | 101,026 | 709.1 |
 | i004 | grey | 100,524 | 727.0 |
 | i005 | flat | 16,552 | 742.3 |
-| i006 | rich | 176,518 | 698.2 |
-| i007 | alpha | 60,890 | 701.9 |
+| i006 | rich | 172,134 | 714.0 |
+| i007 | alpha | 60,858 | 702.2 |
 | i008 | grey | 24,815 | 716.2 |
 
 ## Run it
